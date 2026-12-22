@@ -27,8 +27,6 @@ The Worker is configured in `cloudflare.config.ts`. To check a deploy without pu
 npm run build && npx cf deploy --prebuilt --dry-run
 ```
 
-https://honoboshi-news.pages.dev only redirects to the live site.
-
 ## Routes
 
 | Route | |
