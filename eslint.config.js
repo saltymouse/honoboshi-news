@@ -17,6 +17,6 @@ export default [
   },
   prettier,
   {
-    ignores: ['node_modules/**', 'public/**'],
+    ignores: ['node_modules/**', 'public/**', '.cloudflare/**'],
   },
 ]

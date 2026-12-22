@@ -6,7 +6,11 @@ export default defineWorkersConfig({
   test: {
     poolOptions: {
       workers: {
-        wrangler: { configPath: './wrangler.jsonc' },
+        // Same runtime settings as cloudflare.config.ts, which this package can't read
+        miniflare: {
+          compatibilityDate: '2025-12-17',
+          compatibilityFlags: ['nodejs_compat'],
+        },
       },
     },
   },

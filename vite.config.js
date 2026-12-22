@@ -58,8 +58,6 @@ export default defineConfig(({ mode }) => {
       cssMinify: 'lightningcss',
       target: 'esnext',
       minify: mode === 'production',
-      outDir: './public',
-      emptyOutDir: true,
       sourcemap: true,
       manifest: 'vite-manifest.json',
     },

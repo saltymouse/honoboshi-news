@@ -15,21 +15,19 @@ npm test
 ## Deploy
 
 ```sh
-npx wrangler login
+npx cf auth login
 npm run deploy
 ```
 
 Live at https://honoboshi-news.xibalba.workers.dev. Pushing to GitHub does not deploy.
 
-To check a deploy without publishing:
+The Worker is configured in `cloudflare.config.ts`. To check a deploy without publishing:
 
 ```sh
-npm run build && npx wrangler deploy --dry-run
+npm run build && npx cf deploy --prebuilt --dry-run
 ```
 
-The old address, https://honoboshi-news.pages.dev, stays up until the move to Workers is done.
-Update it with `npm run deploy:pages`. Pages ignores `wrangler.jsonc`, so its compatibility date
-and `nodejs_compat` flag are set on the Pages project.
+https://honoboshi-news.pages.dev only redirects to the live site.
 
 ## Routes
 
@@ -59,6 +57,7 @@ src/lib         helpers
 - Pages are rendered on the server. Datastar only loads replies.
 - Data comes from the [HN API](https://github.com/HackerNews/API). Search uses
   [Algolia](https://hn.algolia.com/api), because the HN API has none.
+- Cloudflare caches HN API responses for a minute, so scores and new comments can lag a little.
 - HN text is already escaped HTML. Don't decode it before rendering.
 - Settings are radio buttons. CSS applies them with `:has(:checked)`, and a cookie remembers them
   for the server.
