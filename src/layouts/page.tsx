@@ -10,6 +10,7 @@ import searchSvg from '@phosphor-icons/core/assets/duotone/magnifying-glass-duot
 import linkSvg from '@phosphor-icons/core/assets/duotone/link-simple-duotone.svg?raw'
 
 const SITE_NAME = 'Honoboshi News'
+const SITE_URL = 'https://honoboshi-news.xibalba.workers.dev'
 const TECH_STACK = 'Hono, Datastar, Tailwind CSS, Vite, Cloudflare Workers'
 const SITE_DESCRIPTION = `An unofficial Hacker News reader. This is a proof of concept built with ${TECH_STACK}.`
 
@@ -68,6 +69,21 @@ export const Page: FC<PropsWithChildren<PageProps>> = ({
         <title>{title ? `${title} | ${SITE_NAME}` : SITE_NAME}</title>
         <meta name="description" content={SITE_DESCRIPTION} />
         <meta name="generator" content={TECH_STACK} />
+        <meta property="og:site_name" content={SITE_NAME} />
+        <meta property="og:type" content="website" />
+        <meta property="og:title" content={title ?? SITE_NAME} />
+        <meta property="og:description" content={SITE_DESCRIPTION} />
+        {/* Link previews need the full address */}
+        <meta property="og:image" content={`${SITE_URL}/og.png`} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta
+          property="og:image:alt"
+          content={`A smiling clay flame with a star on its forehead, next to the name ${SITE_NAME}`}
+        />
+        <meta name="twitter:card" content="summary_large_image" />
+        <link rel="icon" href="/favicon.ico" sizes="any" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <link rel="stylesheet" href={cssPath} />
         {html`<style>
           body {

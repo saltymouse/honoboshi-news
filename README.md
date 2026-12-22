@@ -65,4 +65,5 @@ src/lib         helpers
   for the odd parts are in comments in `src/styles`.
 - `npm run build` runs `vite build` twice on purpose. The server bundle includes the client's
   manifest, but is built first, so the second run picks up the real file names.
-- `robots.txt` blocks all crawlers.
+- `robots.txt` blocks search engines but lets link preview bots in.
+- Link previews use `_public/og.png`. Its address is built from `SITE_URL` in `src/layouts/page.tsx`.
