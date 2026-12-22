@@ -1,14 +1,29 @@
 // Datastar is loaded via CDN in index.html - the npm package is no longer published
 // See: https://github.com/starfederation/datastar/issues/742
-import Debug from '@substrate-system/debug'
+import 'https://cdn.jsdelivr.net/gh/starfederation/datastar@1.0.0-RC.8/bundles/datastar.js'
+import '@styles/main.css'
 
-const debug = Debug('example')
-if (import.meta.env.DEV || import.meta.env.MODE === 'staging') {
-    localStorage.setItem('DEBUG', 'example,exmample:*')
-} else {
-    localStorage.removeItem('DEBUG')
-}
+// Listens on the document so it also covers comments loaded later
+document.addEventListener('click', async (event) => {
+  const button = (event.target as Element).closest<HTMLButtonElement>('.copy-link')
+  const label = button?.querySelector('.copy-link__label')
+  if (!button || !label) return
 
-debug('hello from client-side JS')
+  try {
+    await navigator.clipboard.writeText(new URL(button.value, location.origin).href)
+    label.textContent = 'Copied'
+  } catch {
+    label.textContent = 'Copy failed'
+  }
+  label.classList.remove('sr-only')
+  setTimeout(() => {
+    label.textContent = 'Copy link'
+    label.classList.add('sr-only')
+  }, 2000)
+})
 
-// this file is empty...
+// The CSS applies a setting right away, the cookie makes the server remember it
+document.querySelector('#settings')?.addEventListener('change', (event) => {
+  const { name, value } = event.target as HTMLInputElement
+  document.cookie = `${name}=${value}; path=/; max-age=31536000; samesite=lax`
+})

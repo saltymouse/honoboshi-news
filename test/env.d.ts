@@ -1,4 +1,4 @@
 declare module 'cloudflare:test' {
-    // ProvidedEnv controls the type of `import("cloudflare:test").env`
-    interface ProvidedEnv extends Env {}  // eslint-disable-line
+  // ProvidedEnv controls the type of `import("cloudflare:test").env`
+  interface ProvidedEnv extends Env {} // eslint-disable-line
 }

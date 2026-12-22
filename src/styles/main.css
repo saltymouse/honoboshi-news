@@ -1,0 +1,20 @@
+@import 'tailwindcss';
+@import './theme.css';
+@import './card.css';
+@import './story.css';
+@import './comment.css';
+@import './user.css';
+@import './button.css';
+@import './copy-link.css';
+@import './header.css';
+@import './footer.css';
+@import './settings.css';
+@import './pagination.css';
+
+body {
+  @apply bg-stone-900 font-sans text-white flex flex-col min-h-dvh;
+}
+
+main {
+  @apply container mx-auto px-4 py-8 grow;
+}

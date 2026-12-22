@@ -1,113 +1,68 @@
-# template hono datastar
+# Honoboshi News
 
-A template for [datastar apps](https://data-star.dev/) with
-[Hono](https://hono.dev/) and Cloudflare.
-
-There is no client-side JS here, except for the data-star library.
-This uses [Hono](https://hono.dev/) to keep any application state on the server
-(it uses in-memory state only), and clicks result in a request to the server,
-which sends back the updated data.
-
-
-<details><summary><h2>Contents</h2></summary>
-
-<!-- toc -->
-
-- [Develop](#develop)
-  * [Local Dev](#local-dev)
-- [Components](#components)
-  * [`page.tsx`](#pagetsx)
-- [The Datastar SSR pattern](#the-datastar-ssr-pattern)
-
-<!-- tocstop -->
-
-</details>
-
-## Test
-
-### Run tests
-
-```sh
-npm test
-```
-
-### Open a browser with visual test results
-
-```sh
-npm run test:ui
-```
+An unofficial Hacker News reader. A proof of concept for building a full website with
+[Hono](https://hono.dev/) and [Datastar](https://data-star.dev/) on Cloudflare Workers.
 
 ## Develop
 
-Start a Vite server at `localhost:8888`.
+```sh
+npm install
+npm run dev      # http://localhost:8888
+npm run lint
+npm test
+```
+
+## Deploy
 
 ```sh
-npm start
+npx wrangler login
+npm run deploy
 ```
 
-### Local Dev
+The Worker name is set in `wrangler.jsonc`. To check a deploy without publishing:
 
-Locally we are using [Vite](https://vite.dev/) as server. In the
-[vite config](./vite.config.js) we use a plugin, `@cloudflare/vite-plugin`.
-It integrates the cloudflare worker (the Hono app) with the vite server.
-The `@cloudflare/vite-plugin` embeds a Cloudflare Worker runtime inside Vite's  
-dev server. 
-
-Vite gives us HMR and bundling. The Vite plugin runs the worker code, which
-is why the worker server works locally.
-
-Vite builds to `public/`, but we do not use that folder during development.
-
-
-## Components
-
-In the worker file (`./src/server/index.tsx`), it checks if we are in local dev
-or production. In dev, `ASSETS` doesn't exist; it returns `notFound()` and Vite
-handles it. In production, `ASSETS` does exist, so it serves the static asset.
-
-When you run npm start, the Cloudflare Vite plugin routes requests to your
-Hono server at [`src/server/index.tsx:33`](./src/server/index.tsx#L126), which renders the Page component.
-This Page component uses the `.tsx` components (TimestampCard, GreetingCard,
-CounterCard, QuoteCard) which are server-side rendered.
-
-### `page.tsx`
-
-The `page.tsx` is a layout skeleton that accepts props.
-
-```ts
-export const Page:FC<PropsWithChildren<PageProps>> = ({
-    title,
-    signals = {},
-    children
-})
+```sh
+npm run build && npx wrangler deploy --dry-run
 ```
 
-Any site pages should extend this template, and pass in content and signals.
-An example is [./src/components/home-page.tsx](./src/components/home-page.tsx).
+## Routes
 
----
+| Route | |
+|---|---|
+| `/` | Top stories, `?page=` |
+| `/search` | Story search, `?q=` and `?page=` |
+| `/story/:id` | Story and comments |
+| `/comment/:id` | One comment and its replies |
+| `/user/:id` | Profile, stories and comments, `?page=` |
+| `/api/comment/:id` | Comment as a Datastar patch, used by "Load comment" |
 
-## The Datastar SSR pattern
+## Layout
 
-* Server renders the full HTML with components
-* `data-signals` initializes the reactive state
-* Datastar library (loaded via CDN) handles client-side reactivity
-* API endpoints return SSE responses that update signals
-
----
+```
+src/server      routes and data fetching
+src/pages       one component per page
+src/layouts     HTML shell, header, footer, site name and metadata
+src/components  shared components
+src/styles      Tailwind with BEM class names, one file per block
+src/client      browser script: Datastar, copy link, saving settings
+src/lib         helpers
+```
 
 ## Notes
 
-I do not understand why we need to run `vite build` twice, but we do.
+- Pages are rendered on the server. Datastar only loads replies.
+- Data comes from the [HN API](https://github.com/HackerNews/API). Search uses
+  [Algolia](https://hn.algolia.com/api), because the HN API has none.
+- HN text is already escaped HTML. Don't decode it before rendering.
+- Settings are radio buttons. CSS applies them with `:has(:checked)`, and a cookie remembers them
+  for the server.
+- Visited stories, collapsing comments and the grid pattern are CSS and HTML only. The reasons
+  for the odd parts are in comments in `src/styles`.
+- `npm run build` runs `vite build` twice on purpose. The server bundle includes the client's
+  manifest, but is built first, so the second run picks up the real file names.
+- `robots.txt` blocks all crawlers.
 
-The empty object in `public/client/vite-manifest.json` is necessary because
-the server depends on it when we run the build process.
+## Known issues
 
-```js
-// package.json
-{
-  "scripts": {
-    "build": "rm -rf ./public && mkdir -p ./public/client && echo '{}' > ./public/client/vite-manifest.json && vite build && vite build",
-  }
-}
-```
+- `test/unit.spec.ts` and `test/integration.spec.ts` don't start: Vitest is missing the path
+  aliases from `vite.config.js`.

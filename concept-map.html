@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Concept Map — Hono + DataStar + SSE</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Georgia', serif;
+      background: #0f1117;
+      color: #e2e8f0;
+      min-height: 100vh;
+      padding: 2rem 1rem 4rem;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 1.4rem;
+      font-weight: 400;
+      color: #94a3b8;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 0.4rem;
+    }
+    .subtitle {
+      text-align: center;
+      color: #475569;
+      font-size: 0.85rem;
+      margin-bottom: 3rem;
+      font-family: monospace;
+    }
+
+    /* ── FLOW DIAGRAM ──────────────────────────────────────────── */
+    .flow {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+      max-width: 860px;
+      margin: 0 auto 3.5rem;
+    }
+
+    .flow-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 0;
+      width: 100%;
+    }
+
+    /* Connector arrows */
+    .arrow-down {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: #334155;
+    }
+    .arrow-down .line { width: 2px; background: #334155; flex: 1; min-height: 28px; }
+    .arrow-down .tip { font-size: 1rem; line-height: 1; color: #475569; }
+    .arrow-down .label {
+      font-size: 0.7rem;
+      color: #475569;
+      font-family: monospace;
+      white-space: nowrap;
+      writing-mode: vertical-rl;
+      letter-spacing: 0.05em;
+      padding: 4px 0;
+    }
+
+    .arrow-right {
+      display: flex;
+      align-items: center;
+      color: #334155;
+      padding-top: 22px; /* align with card center roughly */
+    }
+    .arrow-right .line { height: 2px; background: #334155; width: 24px; }
+    .arrow-right .tip { font-size: 0.85rem; line-height: 1; color: #475569; }
+
+    /* Cards */
+    .node {
+      border-radius: 10px;
+      padding: 1rem 1.2rem;
+      width: 220px;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .node.layer-protocol { background: #1e293b; border: 1.5px solid #334155; }
+    .node.layer-framework { background: #162032; border: 1.5px solid #1e40af; }
+    .node.layer-helper    { background: #1a1f2e; border: 1.5px solid #4338ca; }
+    .node.layer-type      { background: #1a1e2e; border: 1.5px solid #6366f1; }
+    .node.layer-event     { background: #1a1e2e; border: 1.5px solid #7c3aed; }
+    .node.layer-frontend  { background: #1a2618; border: 1.5px solid #166534; }
+    .node.layer-attr      { background: #1a2618; border: 1.5px solid #15803d; }
+    .node.layer-dom       { background: #1a2618; border: 1.5px solid #4ade80; }
+
+    .node .tag {
+      font-size: 0.62rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      font-family: monospace;
+      opacity: 0.55;
+      margin-bottom: 0.35rem;
+    }
+    .node h2 {
+      font-size: 1rem;
+      font-weight: 700;
+      font-family: monospace;
+      margin-bottom: 0.5rem;
+      color: #f1f5f9;
+    }
+    .node p {
+      font-size: 0.78rem;
+      line-height: 1.55;
+      color: #94a3b8;
+    }
+    .node code {
+      font-family: monospace;
+      font-size: 0.75rem;
+      background: rgba(255,255,255,0.06);
+      border-radius: 3px;
+      padding: 0 3px;
+      color: #c4b5fd;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.62rem;
+      font-family: monospace;
+      border-radius: 20px;
+      padding: 2px 7px;
+      margin-top: 0.5rem;
+    }
+    .badge-central { background: #7c3aed33; color: #a78bfa; border: 1px solid #7c3aed; }
+    .badge-entry   { background: #0f766e33; color: #5eead4; border: 1px solid #0f766e; }
+    .badge-glue    { background: #92400e33; color: #fbbf24; border: 1px solid #92400e; }
+
+    /* ── EDGE LABEL TABLE ──────────────────────────────────────── */
+    .edges {
+      max-width: 860px;
+      margin: 0 auto 3.5rem;
+    }
+    .edges h3 {
+      font-size: 0.8rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #475569;
+      font-family: monospace;
+      margin-bottom: 1rem;
+      padding-left: 0.5rem;
+      border-left: 3px solid #334155;
+    }
+    .edge-list { display: flex; flex-direction: column; gap: 0.5rem; }
+    .edge {
+      display: grid;
+      grid-template-columns: 160px 24px 160px 1fr;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.78rem;
+      font-family: monospace;
+    }
+    .edge .from { color: #7dd3fc; text-align: right; }
+    .edge .arrow { color: #475569; text-align: center; }
+    .edge .to { color: #86efac; }
+    .edge .rel { color: #94a3b8; font-family: Georgia, serif; font-size: 0.75rem; font-style: italic; }
+
+    /* ── TRACE WALKTHROUGH ─────────────────────────────────────── */
+    .trace {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+    .trace h3 {
+      font-size: 0.8rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #475569;
+      font-family: monospace;
+      margin-bottom: 1.2rem;
+      padding-left: 0.5rem;
+      border-left: 3px solid #334155;
+    }
+    .steps { display: flex; flex-direction: column; gap: 0; }
+    .step {
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+    }
+    .step-left {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex-shrink: 0;
+      width: 36px;
+    }
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #1e293b;
+      border: 1.5px solid #334155;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-family: monospace;
+      color: #64748b;
+      flex-shrink: 0;
+    }
+    .step-connector {
+      width: 1.5px;
+      background: #1e293b;
+      flex: 1;
+      min-height: 24px;
+      margin: 2px 0;
+    }
+    .step-body {
+      padding-bottom: 1.5rem;
+      padding-top: 2px;
+    }
+    .step-body .where {
+      font-family: monospace;
+      font-size: 0.68rem;
+      color: #475569;
+      margin-bottom: 0.3rem;
+      letter-spacing: 0.05em;
+    }
+    .step-body .what {
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      line-height: 1.5;
+      margin-bottom: 0.4rem;
+    }
+    .step-body pre {
+      background: #0d1117;
+      border: 1px solid #1e293b;
+      border-radius: 6px;
+      padding: 0.6rem 0.8rem;
+      font-size: 0.73rem;
+      color: #a5b4fc;
+      overflow-x: auto;
+      line-height: 1.6;
+    }
+    .step-body .comment { color: #475569; }
+    .step-body .fn { color: #7dd3fc; }
+    .step-body .str { color: #86efac; }
+    .step-body .kw { color: #c4b5fd; }
+  </style>
+</head>
+<body>
+
+  <h1>Concept Map</h1>
+  <p class="subtitle">src/server/index.tsx · Hono + DataStar + SSE</p>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       FLOW DIAGRAM
+  ════════════════════════════════════════════════════════════════ -->
+  <div class="flow">
+
+    <!-- Row 1: HTTP (foundation) -->
+    <div class="flow-row">
+      <div class="node layer-protocol">
+        <div class="tag">web standard</div>
+        <h2>HTTP</h2>
+        <p>The request/response protocol everything is built on. A browser asks, a server answers.</p>
+        <span class="badge badge-entry">foundation</span>
+      </div>
+    </div>
+
+    <div class="arrow-down" style="height:48px">
+      <div class="line"></div>
+      <div class="tip">▼</div>
+    </div>
+
+    <!-- Row 2: SSE + Hono side by side -->
+    <div class="flow-row" style="gap: 12px; align-items: flex-start;">
+
+      <div class="node layer-protocol" style="width:210px;">
+        <div class="tag">web standard</div>
+        <h2>SSE</h2>
+        <p>Server-Sent Events — a special kind of HTTP response that <em>stays open</em>, letting the server push multiple messages over time instead of closing immediately.</p>
+        <p style="margin-top:0.4rem; font-size:0.72rem; color:#64748b;">Each message has an <code>event:</code> name and a <code>data:</code> field.</p>
+      </div>
+
+      <div class="arrow-right" style="padding-top:30px;">
+        <div class="line"></div>
+        <div class="tip">▶</div>
+      </div>
+
+      <div class="node layer-framework" style="width:210px;">
+        <div class="tag">web framework</div>
+        <h2>Hono</h2>
+        <p>Handles incoming HTTP requests and routes them to your handlers. Like Express, but built for Cloudflare Workers and the edge.</p>
+        <p style="margin-top:0.4rem; font-size:0.72rem; color:#64748b;"><code>app.get('/comment/:id', ...)</code></p>
+        <span class="badge badge-central">most central</span>
+      </div>
+
+    </div>
+
+    <div class="arrow-down" style="height:48px; margin-left:120px;">
+      <div class="line"></div>
+      <div class="tip">▼</div>
+    </div>
+
+    <!-- Row 3: streamSSE -->
+    <div class="flow-row" style="justify-content: flex-end; padding-right: calc(50% - 330px);">
+      <div class="node layer-helper">
+        <div class="tag">hono/streaming helper</div>
+        <h2>streamSSE</h2>
+        <p>A Hono function that sets the right HTTP headers to open an SSE stream and gives you a <code>stream</code> object to write events into.</p>
+        <p style="margin-top:0.4rem; font-size:0.72rem; color:#64748b;">You import it from <code>'hono/streaming'</code>.</p>
+        <span class="badge badge-glue">glue layer</span>
+      </div>
+    </div>
+
+    <div class="arrow-down" style="height:48px; margin-left:120px;">
+      <div class="line"></div>
+      <div class="tip">▼</div>
+    </div>
+
+    <!-- Row 4: SSEMessage + sseMessage() side by side -->
+    <div class="flow-row" style="justify-content: flex-end; gap: 12px; padding-right: calc(50% - 440px); align-items: flex-start;">
+
+      <div class="node layer-type">
+        <div class="tag">typescript type</div>
+        <h2>SSEMessage</h2>
+        <p>The TypeScript interface that describes the shape of one event: <code>{ event, data }</code>. It's just a type — it enforces correctness, not behaviour.</p>
+      </div>
+
+      <div class="arrow-right" style="padding-top:28px;">
+        <div class="line"></div>
+        <div class="tip">▶</div>
+      </div>
+
+      <div class="node layer-event">
+        <div class="tag">your glue function</div>
+        <h2>sseMessage()</h2>
+        <p>Your custom helper that <em>builds</em> an <code>SSEMessage</code> shaped for DataStar: it sets <code>event: 'datastar-patch-elements'</code> and formats the <code>data</code> field.</p>
+        <span class="badge badge-glue">your code</span>
+      </div>
+
+    </div>
+
+    <div class="arrow-down" style="height:48px; margin-left:120px;">
+      <div class="line"></div>
+      <div class="tip">▼</div>
+    </div>
+
+    <!-- Row 5: DataStar -->
+    <div class="flow-row" style="justify-content: flex-end; padding-right: calc(50% - 330px);">
+      <div class="node layer-frontend">
+        <div class="tag">frontend library (cdn)</div>
+        <h2>DataStar</h2>
+        <p>A small JS library loaded in the browser. It <em>listens</em> for SSE events and <em>reads</em> <code>data-*</code> attributes on your HTML to decide what to do — no JS you write.</p>
+        <p style="margin-top:0.4rem; font-size:0.72rem; color:#64748b;">Responds to <code>datastar-patch-elements</code> by swapping HTML fragments.</p>
+        <span class="badge badge-central">most central</span>
+      </div>
+    </div>
+
+    <div class="arrow-down" style="height:48px; margin-left:120px;">
+      <div class="line"></div>
+      <div class="tip">▼</div>
+    </div>
+
+    <!-- Row 6: data-on:click + DOM side by side -->
+    <div class="flow-row" style="justify-content: flex-end; gap: 12px; padding-right: calc(50% - 440px); align-items: flex-start;">
+
+      <div class="node layer-attr">
+        <div class="tag">html attribute</div>
+        <h2>data-on:click</h2>
+        <p>DataStar reads this attribute and wires up a click listener. <code>@get("/comment/123")</code> tells it to fire a GET request to that route — no JS needed.</p>
+        <p style="margin-top:0.4rem; font-size:0.72rem; color:#64748b;">This is how the user's click reaches your Hono route.</p>
+      </div>
+
+      <div class="arrow-right" style="padding-top:28px;">
+        <div class="line"></div>
+        <div class="tip">▶</div>
+      </div>
+
+      <div class="node layer-dom">
+        <div class="tag">end result</div>
+        <h2>DOM patch</h2>
+        <p>DataStar receives the HTML fragment from the SSE event and inserts it into the element matching the <code>selector</code> — the comment appears without a page reload.</p>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       RELATIONSHIP TABLE
+  ════════════════════════════════════════════════════════════════ -->
+  <div class="edges">
+    <h3>Relationships</h3>
+    <div class="edge-list">
+      <div class="edge">
+        <span class="from">HTTP</span>
+        <span class="arrow">→</span>
+        <span class="to">SSE</span>
+        <span class="rel">SSE is just an HTTP response that never closes, using a special <code>text/event-stream</code> content-type.</span>
+      </div>
+      <div class="edge">
+        <span class="from">HTTP</span>
+        <span class="arrow">→</span>
+        <span class="to">Hono</span>
+        <span class="rel">Hono sits on top of HTTP and routes each incoming request to a handler function.</span>
+      </div>
+      <div class="edge">
+        <span class="from">Hono</span>
+        <span class="arrow">→</span>
+        <span class="to">streamSSE</span>
+        <span class="rel"><code>streamSSE</code> is a Hono-provided utility that converts a normal handler into one that opens and manages an SSE stream.</span>
+      </div>
+      <div class="edge">
+        <span class="from">streamSSE</span>
+        <span class="arrow">→</span>
+        <span class="to">SSEMessage</span>
+        <span class="rel"><code>stream.writeSSE()</code> accepts an <code>SSEMessage</code> object, enforcing the correct shape via TypeScript.</span>
+      </div>
+      <div class="edge">
+        <span class="from">sseMessage()</span>
+        <span class="arrow">→</span>
+        <span class="to">SSEMessage</span>
+        <span class="rel">Your helper function constructs the <code>SSEMessage</code> value with DataStar-specific fields baked in.</span>
+      </div>
+      <div class="edge">
+        <span class="from">SSE stream</span>
+        <span class="arrow">→</span>
+        <span class="to">DataStar</span>
+        <span class="rel">DataStar in the browser listens on the SSE connection and acts on every event whose <code>event:</code> name it recognises.</span>
+      </div>
+      <div class="edge">
+        <span class="from">data-on:click</span>
+        <span class="arrow">→</span>
+        <span class="to">Hono route</span>
+        <span class="rel">DataStar intercepts the click, fires a GET to your Hono route, then listens for the resulting SSE events.</span>
+      </div>
+      <div class="edge">
+        <span class="from">DataStar</span>
+        <span class="arrow">→</span>
+        <span class="to">DOM patch</span>
+        <span class="rel">On a <code>datastar-patch-elements</code> event, DataStar takes the HTML fragment and splices it into the target element.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       REQUEST TRACE
+  ════════════════════════════════════════════════════════════════ -->
+  <div class="trace">
+    <h3>Request trace — "Load comment 42" click</h3>
+    <div class="steps">
+
+      <div class="step">
+        <div class="step-left">
+          <div class="step-num">1</div>
+          <div class="step-connector"></div>
+        </div>
+        <div class="step-body">
+          <div class="where">Browser / story.tsx</div>
+          <div class="what">User clicks the button. DataStar reads the <code>data-on:click</code> attribute and fires a GET request.</div>
+          <pre><span class="comment">// story.tsx — rendered by Hono, read by DataStar</span>
+&lt;button <span class="str">data-on:click</span>=<span class="str">"@get('/comment/42')"</span>&gt;
+  Load comment 42
+&lt;/button&gt;</pre>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-left">
+          <div class="step-num">2</div>
+          <div class="step-connector"></div>
+        </div>
+        <div class="step-body">
+          <div class="where">Hono router — index.tsx</div>
+          <div class="what">Hono matches the path to the <code>/comment/:id</code> route and calls your handler with <code>c</code> (the context object).</div>
+          <pre><span class="fn">app</span>.<span class="fn">get</span>(<span class="str">'/comment/:id'</span>, <span class="kw">async</span> (c) =&gt; {
+  <span class="kw">const</span> id = c.req.<span class="fn">param</span>(<span class="str">'id'</span>) <span class="comment">// "42"</span>
+  ...</pre>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-left">
+          <div class="step-num">3</div>
+          <div class="step-connector"></div>
+        </div>
+        <div class="step-body">
+          <div class="where">Hono — index.tsx</div>
+          <div class="what">Your handler fetches the comment from the HN API and then calls <code>streamSSE</code>. This tells Hono to switch the response into SSE mode — it sets the right headers and keeps the connection open.</div>
+          <pre><span class="kw">return</span> <span class="fn">streamSSE</span>(c, <span class="kw">async</span> (stream) =&gt; {
+  <span class="comment">// stream is your writing handle</span></pre>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-left">
+          <div class="step-num">4</div>
+          <div class="step-connector"></div>
+        </div>
+        <div class="step-body">
+          <div class="where">Your sseMessage() helper — index.tsx</div>
+          <div class="what">You call your helper to build the message. It returns an <code>SSEMessage</code> with the event name DataStar expects and the HTML fragment + target selector packed into the <code>data</code> field.</div>
+          <pre><span class="fn">sseMessage</span>({
+  fragment: <span class="str">`&lt;div class="comment__text"&gt;...&lt;/div&gt;`</span>,
+  selector: <span class="str">`#comment-42`</span>,
+  mergeType: <span class="str">'append'</span>,
+})
+<span class="comment">// returns { event: 'datastar-patch-elements', data: '...' }</span></pre>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-left">
+          <div class="step-num">5</div>
+          <div class="step-connector"></div>
+        </div>
+        <div class="step-body">
+          <div class="where">streamSSE — index.tsx</div>
+          <div class="what"><code>stream.writeSSE()</code> serialises the message and flushes it down the open HTTP connection. Then <code>stream.close()</code> ends it (one-shot SSE — could also stay open and stream many events).</div>
+          <pre><span class="kw">await</span> stream.<span class="fn">writeSSE</span>( <span class="fn">sseMessage</span>({...}) )
+<span class="kw">await</span> stream.<span class="fn">close</span>()</pre>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-left">
+          <div class="step-num">6</div>
+          <div class="step-connector" style="display:none"></div>
+        </div>
+        <div class="step-body">
+          <div class="where">DataStar — browser</div>
+          <div class="what">DataStar's SSE listener fires on <code>datastar-patch-elements</code>. It reads the <code>selector</code> and <code>elements</code> from the data field, finds <code>#comment-42</code> in the DOM, and appends the HTML fragment. The comment appears — no page reload, no JavaScript you wrote.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</body>
+</html>

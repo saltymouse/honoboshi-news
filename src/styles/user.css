@@ -1,0 +1,27 @@
+.user {
+  @apply flex flex-col gap-10;
+}
+
+.user__header {
+  @apply flex flex-col gap-1;
+}
+
+.user__name {
+  @apply text-3xl;
+}
+
+.user__meta {
+  @apply text-sm text-stone-400;
+}
+
+.user__about {
+  @apply mt-3 space-y-2.5 max-w-prose wrap-anywhere;
+
+  a {
+    @apply underline hover:no-underline;
+  }
+}
+
+.user__heading {
+  @apply text-xl mb-4;
+}

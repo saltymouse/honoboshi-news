@@ -1,8 +1,11 @@
 {
-    "extends": ["stylelint-config-standard"],
-    "rules": {
-        "selector-nested-pattern": "^&",
-        "comment-empty-line-before": null,
-        "no-descending-specificity": null
-    }
+  "extends": ["stylelint-config-standard"],
+  "rules": {
+    "at-rule-no-unknown": [true, {
+      "ignoreAtRules": ["theme", "apply", "reference", "layer", "utility", "variant", "source", "config"]
+    }],
+    "selector-nested-pattern": "^&",
+    "comment-empty-line-before": null,
+    "no-descending-specificity": null
+  }
 }

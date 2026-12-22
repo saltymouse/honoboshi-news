@@ -1,0 +1,13 @@
+.copy-link {
+  /* The padding enlarges the click area, the negative margin keeps it from taking up space */
+  @apply inline-flex items-center gap-1 self-center p-1.5 -m-1.5 text-xs text-stone-500 hover:text-white transition-colors duration-300 cursor-pointer;
+
+  svg {
+    @apply size-3 transition-transform duration-300;
+  }
+
+  /* The diagonal chain link swings level */
+  &:hover svg {
+    @apply rotate-45;
+  }
+}

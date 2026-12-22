@@ -1,0 +1,18 @@
+@theme {
+  /* Colors — semantic */
+  --color-primary: #ff6600;
+  --color-secondary: #828282;
+  --color-tertiary: #f6f6ef;
+  --color-neutral: #121212;
+}
+
+/* Homepage card pastels: same lightness and chroma, only the hue changes */
+@theme static {
+  --color-card-1: oklch(83% 0.09 20);
+  --color-card-2: oklch(83% 0.09 165);
+  --color-card-3: oklch(83% 0.09 330);
+  --color-card-4: oklch(83% 0.09 120);
+  --color-card-5: oklch(83% 0.09 275);
+  --color-card-6: oklch(83% 0.09 70);
+  --color-card-7: oklch(83% 0.09 215);
+}

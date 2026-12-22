@@ -25,11 +25,16 @@
     "declaration": true,
     "declarationDir": "public",
     "declarationMap": true,
+    "paths": {
+      "@src/*": ["./src/*"],
+      "@components/*": ["./src/components/*"],
+      "@pages/*": ["./src/pages/*"],
+      "@layouts/*": ["./src/layouts/*"],
+      "@client/*": ["./src/client/*"],
+      "@server/*": ["./src/server/*"],
+      "@lib/*": ["./src/lib/*"],
+      "@styles/*": ["./src/styles/*"],
+    },
   },
-  "include": [
-    "example",
-    "src/**/*",
-    "test",
-    "lib.es5.d.ts"
-  ]
+  "include": ["example", "src/**/*", "test", "lib.es5.d.ts"],
 }

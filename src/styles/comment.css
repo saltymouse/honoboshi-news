@@ -1,0 +1,76 @@
+.comment {
+  @apply flex flex-col gap-3;
+}
+
+.comment__details {
+  @apply relative;
+}
+
+.comment__header {
+  @apply flex gap-2 items-baseline cursor-pointer;
+
+  &::-webkit-details-marker {
+    @apply hidden;
+  }
+
+  &::before {
+    content: '+';
+    @apply w-3 text-stone-400;
+  }
+
+  .comment__details[open] > &::before {
+    content: '−';
+  }
+
+  /*
+    Thread line beside the replies. It's part of the <summary>, so clicking it collapses the
+    comment. It's wider than the visible line to be easy to hit.
+  */
+  &::after {
+    content: '';
+    @apply absolute top-6 bottom-0 left-0 w-5;
+    color: color-mix(in oklab, var(--thread-color) 35%, transparent);
+    background: linear-gradient(currentcolor, currentcolor) 6px 0 / 1px 100% no-repeat;
+    transition: color 300ms ease;
+  }
+
+  /* Orange means a click collapses this comment, so not while pointing at a link or button */
+  &:hover:not(:has(a:hover, button:hover)) .comment__by {
+    @apply text-orange-300;
+  }
+
+  /* Light up the line that a click would collapse, or else the innermost thread being read */
+  &:hover:not(:has(a:hover, button:hover))::after,
+  .comment__details:has(> ul:hover):not(:has(ul ul:hover, .comment__header:hover)) > &::after {
+    color: var(--thread-color);
+  }
+}
+
+.comment__by {
+  @apply not-italic font-semibold transition-colors duration-300;
+
+  a {
+    @apply hover:text-orange-300 transition-colors duration-300;
+  }
+}
+
+.comment__permalink {
+  @apply text-stone-400 hover:text-white transition-colors duration-300;
+}
+
+.comment__time {
+  @apply text-sm;
+}
+
+.comment__text {
+  /* The background hides the thread line, which should only show beside the replies */
+  @apply space-y-2.5 py-3 relative bg-stone-900;
+
+  code {
+    @apply whitespace-pre-wrap;
+  }
+}
+
+.comment__load {
+  @apply inline-flex items-center gap-1.5 self-start py-1 text-sm text-stone-400 hover:text-orange-300 transition-colors duration-300 cursor-pointer;
+}

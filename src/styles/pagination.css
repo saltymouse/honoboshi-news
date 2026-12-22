@@ -1,0 +1,11 @@
+.pagination {
+  @apply flex items-center justify-center gap-6 mt-8;
+}
+
+.pagination__link {
+  @apply text-orange-100 hover:text-orange-300 transition-colors duration-300;
+}
+
+.pagination__status {
+  @apply text-sm text-stone-400;
+}

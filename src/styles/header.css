@@ -1,0 +1,47 @@
+.header {
+  @apply bg-stone-800 sticky top-0 z-20;
+}
+
+.header__inner {
+  @apply container mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-2;
+}
+
+.header__logo {
+  @apply text-white text-2xl;
+}
+
+/* Gets its own row below the logo and nav on small screens */
+.header__search {
+  @apply flex items-center grow rounded-sm bg-stone-900 max-md:order-last max-md:w-full md:max-w-xs focus-within:outline-2 outline-orange-300;
+}
+
+.header__search-input {
+  @apply grow min-w-0 px-3 py-1.5 text-white placeholder:text-stone-400 outline-none;
+}
+
+.header__search-button {
+  @apply px-3 py-1.5 text-stone-400 hover:text-orange-300 focus-visible:text-orange-300 transition-colors duration-300 cursor-pointer;
+}
+
+.header__nav {
+  @apply flex flex-wrap gap-4;
+}
+
+.header__link {
+  @apply text-base flex items-center gap-1.5 text-white hover:text-white/50 transition-colors cursor-pointer;
+
+  svg {
+    @apply transition-all duration-500;
+  }
+
+  &:hover {
+    svg {
+      @apply rotate-360;
+    }
+  }
+}
+
+/* Icons only on small screens, labels stay available to screen readers */
+.header__label {
+  @apply max-md:sr-only;
+}

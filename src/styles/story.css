@@ -1,0 +1,41 @@
+.story__header {
+  @apply flex flex-col gap-1 mb-10;
+}
+
+.story__meta {
+  @apply flex items-center gap-2;
+}
+
+.story__url {
+  @apply underline text-primary hover:no-underline;
+}
+
+.story__title {
+  @apply text-3xl;
+}
+
+.story__comments {
+  @apply flex flex-col gap-10;
+
+  /* Thread line color per depth, so neighboring lines are easy to tell apart */
+  --thread-color: var(--color-card-7);
+
+  ul {
+    --thread-color: var(--color-card-3);
+    @apply py-2 pl-6;
+  }
+
+  ul ul {
+    --thread-color: var(--color-card-6);
+  }
+
+  ul ul ul {
+    --thread-color: var(--color-card-5);
+  }
+
+  /* Space around loaded comments, while the load buttons stay close together */
+  ul > .comment:has(> .comment__details) + .comment,
+  ul > .comment + .comment:has(> .comment__details) {
+    @apply mt-6;
+  }
+}
