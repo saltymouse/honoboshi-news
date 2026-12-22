@@ -5,6 +5,18 @@ import { homedir } from 'os'
 import { cloudflare } from '@cloudflare/vite-plugin'
 import tailwindcss from '@tailwindcss/vite'
 
+// Also used by vitest.config.ts
+export const alias = {
+  '@src': resolve(__dirname, 'src'),
+  '@components': resolve(__dirname, 'src/components'),
+  '@pages': resolve(__dirname, 'src/pages'),
+  '@layouts': resolve(__dirname, 'src/layouts'),
+  '@client': resolve(__dirname, 'src/client'),
+  '@server': resolve(__dirname, 'src/server'),
+  '@styles': resolve(__dirname, 'src/styles'),
+  '@lib': resolve(__dirname, 'src/lib'),
+}
+
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
   return {
@@ -12,16 +24,7 @@ export default defineConfig(({ mode }) => {
       global: 'globalThis',
     },
     resolve: {
-      alias: {
-        '@src': resolve(__dirname, 'src'),
-        '@components': resolve(__dirname, 'src/components'),
-        '@pages': resolve(__dirname, 'src/pages'),
-        '@layouts': resolve(__dirname, 'src/layouts'),
-        '@client': resolve(__dirname, 'src/client'),
-        '@server': resolve(__dirname, 'src/server'),
-        '@styles': resolve(__dirname, 'src/styles'),
-        '@lib': resolve(__dirname, 'src/lib'),
-      },
+      alias,
     },
     plugins: [
       tailwindcss(),

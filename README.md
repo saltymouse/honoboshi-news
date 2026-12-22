@@ -67,8 +67,3 @@ src/lib         helpers
 - `npm run build` runs `vite build` twice on purpose. The server bundle includes the client's
   manifest, but is built first, so the second run picks up the real file names.
 - `robots.txt` blocks all crawlers.
-
-## Known issues
-
-- `test/unit.spec.ts` and `test/integration.spec.ts` don't start: Vitest is missing the path
-  aliases from `vite.config.js`.
