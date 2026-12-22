@@ -28,8 +28,6 @@ export const LocaleContext = createContext('en')
  * @returns
  */
 function getAcceptLang(acceptLang?: string) {
-  console.log('acc', acceptLang)
-  console.log('acc', acceptLang?.split(',')[0])
   return acceptLang?.split(',')[0]
 }
 

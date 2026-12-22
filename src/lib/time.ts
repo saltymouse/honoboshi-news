@@ -14,7 +14,6 @@ export function getTimeAsDate(time: number) {
  * @param pubDate Creation date of the item
  */
 export function printTimeAgo(time: number, locale = 'en') {
-  console.log(locale)
   const pubDate = getTimeAsDate(time)
   const rtf = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' })
   const ms = Date.now() - pubDate.getTime()
