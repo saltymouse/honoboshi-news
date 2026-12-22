@@ -102,7 +102,9 @@ describe('pages', () => {
     expect(html).toContain('Found story')
   })
 
-  it('returns 404 for unknown pages', async () => {
+  it('returns 404 for unknown pages and stories', async () => {
+    expect((await get('/story/12345')).status).toBe(404)
+    expect((await get('/story/abc')).status).toBe(404)
     expect((await get('/nope')).status).toBe(404)
   })
 })

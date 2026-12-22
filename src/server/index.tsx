@@ -92,11 +92,15 @@ function sseMessage({
   return { event: 'datastar-patch-elements', data }
 }
 
-/** Fetch a story or comment. The API returns null for unknown ids */
-async function fetchItem<T>(id: string | number): Promise<T | null> {
-  const res = await fetch(`https://hacker-news.firebaseio.com/v0/item/${id}.json`)
+/** Fetch from the HN API, which returns null for unknown ids. Cloudflare keeps responses for a minute */
+async function fetchHN<T>(path: string): Promise<T | null> {
+  const res = await fetch(`https://hacker-news.firebaseio.com/v0/${path}.json`, {
+    cf: { cacheEverything: true, cacheTtlByStatus: { '200-299': 60, '300-599': 0 } },
+  })
   return res.json()
 }
+
+const fetchItem = <T,>(id: string | number) => fetchHN<T>(`item/${id}`)
 
 const app = new Hono<{ Bindings: Bindings }>()
 
@@ -111,9 +115,7 @@ app.get('/', async (c) => {
   const isDev = import.meta.env.DEV
   const lang = getAcceptLang(c.req.header('Accept-Language'))
 
-  const ids: number[] = await fetch(
-    'https://hacker-news.firebaseio.com/v0/topstories.json',
-  ).then((res) => res.json())
+  const ids = (await fetchHN<number[]>('topstories')) ?? []
 
   const pageCount = Math.ceil(ids.length / STORIES_PER_PAGE)
   const page = parsePage(c.req.query('page'), pageCount)
@@ -122,11 +124,7 @@ app.get('/', async (c) => {
   const results = await Promise.allSettled(
     ids
       .slice(start, start + STORIES_PER_PAGE)
-      .map((id) =>
-        fetch(`https://hacker-news.firebaseio.com/v0/item/${id}.json`).then(
-          (r) => r.json() as Promise<HNStory>,
-        ),
-      ),
+      .map((id) => fetchItem<HNStory>(id)),
   )
   const stories = results
     .filter(
@@ -234,9 +232,7 @@ app.get('/user/:id{[\\w-]+}', async (c) => {
   const isDev = import.meta.env.DEV
   const lang = getAcceptLang(c.req.header('Accept-Language')) ?? 'en'
 
-  const user: HNUser | null = await fetch(
-    `https://hacker-news.firebaseio.com/v0/user/${c.req.param('id')}.json`,
-  ).then((r) => r.json())
+  const user = await fetchHN<HNUser>(`user/${c.req.param('id')}`)
   if (!user) return c.notFound()
 
   const submitted = user.submitted ?? []
@@ -294,27 +290,23 @@ app.get('/api/comment/:id{[0-9]+}', async (c) => {
   })
 })
 
-app.get('/story/:id', async (c) => {
+app.get('/story/:id{[0-9]+}', async (c) => {
   const lang = getAcceptLang(c.req.header('Accept-Language'))
   const id = c.req.param('id')
   const isDev = import.meta.env.DEV
 
-  const story: HNStory = await fetch(
-    `https://hacker-news.firebaseio.com/v0/item/${id}.json`,
-  ).then((r) => r.json())
+  const story = await fetchItem<HNStory>(id)
+  if (!story) return c.notFound()
 
   const comments = await Promise.allSettled(
     (story.kids ?? [])
       .slice(0, 20)
-      .map((id) =>
-        fetch(`https://hacker-news.firebaseio.com/v0/item/${id}.json`).then(
-          (r) => r.json() as Promise<HNComment>,
-        ),
-      ),
+      .map((id) => fetchItem<HNComment>(id)),
   ).then((results) =>
     results
       .filter(
-        (r): r is PromiseFulfilledResult<HNComment> => r.status === 'fulfilled',
+        (r): r is PromiseFulfilledResult<HNComment> =>
+          r.status === 'fulfilled' && r.value !== null,
       )
       .map((r) => r.value),
   )
