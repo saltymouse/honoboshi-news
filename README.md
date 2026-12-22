@@ -1,7 +1,7 @@
 # Honoboshi News
 
 An unofficial Hacker News reader. A proof of concept for building a full website with
-[Hono](https://hono.dev/) and [Datastar](https://data-star.dev/) on Cloudflare Workers.
+[Hono](https://hono.dev/) and [Datastar](https://data-star.dev/) on Cloudflare Pages.
 
 ## Develop
 
@@ -19,11 +19,10 @@ npx wrangler login
 npm run deploy
 ```
 
-The Worker name is set in `wrangler.jsonc`. To check a deploy without publishing:
+Live at https://honoboshi-news.pages.dev. Pushing to GitHub does not deploy.
 
-```sh
-npm run build && npx wrangler deploy --dry-run
-```
+It's a Cloudflare Pages project, with the server bundle copied in as `_worker.js`. Pages ignores
+`wrangler.jsonc`, so the compatibility date and the `nodejs_compat` flag are set on the project.
 
 ## Routes
 

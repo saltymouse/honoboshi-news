@@ -13,7 +13,7 @@
     "test:open": "vitest --ui",
     "build": "rm -rf ./public && mkdir -p ./public/client && echo '{}' > ./public/client/vite-manifest.json && vite build && vite build",
     "dev": "vite",
-    "deploy": "npm run build && wrangler deploy",
+    "deploy": "npm run build && cp public/ssr/index.js public/client/_worker.js && wrangler pages deploy public/client --project-name honoboshi-news --branch main",
     "prepublishOnly": "npm run build"
   },
   "dependencies": {

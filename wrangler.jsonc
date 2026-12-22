@@ -1,11 +1,10 @@
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
-	// Also the subdomain: honoboshi-news.<account>.workers.dev
+	// Used for dev and builds. The live site is a Pages project with its own settings, see README
 	"name": "honoboshi-news",
 	"main": "src/server/index.tsx",
 	"compatibility_date": "2025-12-17",
 	"compatibility_flags": ["nodejs_compat"],
-	// `vite build` fills in the directory for deploys
 	"assets": {
 		"directory": "./public/",
 		"binding": "ASSETS",
