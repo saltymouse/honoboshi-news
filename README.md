@@ -1,3 +1,9 @@
+<p align="center">
+  <a href="https://honoboshi-news.xibalba.workers.dev">
+    <img src="_public/og.png" alt="A smiling clay flame with a star on its forehead, next to the name Honoboshi News" width="600">
+  </a>
+</p>
+
 # Honoboshi News
 
 An unofficial Hacker News reader. A proof of concept for building a full website with
