@@ -66,6 +66,10 @@
   /* The background hides the thread line, which should only show beside the replies */
   @apply space-y-2.5 py-3 relative bg-stone-900;
 
+  a {
+    @apply underline hover:no-underline;
+  }
+
   code {
     @apply whitespace-pre-wrap;
   }
