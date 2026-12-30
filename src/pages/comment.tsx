@@ -22,15 +22,24 @@ export const CommentPage: FC<CommentPageProps> = ({
       <header class="story__header">
         <h1 class="story__title">Comment by {comment.by}</h1>
 
-        {parent && 'title' in parent ? (
-          <a class="story__url" href={`/story/${parent.id}`}>
-            {parent.title}
+        <div class="story__meta">
+          {parent && 'title' in parent ? (
+            <a class="story__url" href={`/story/${parent.id}`}>
+              {parent.title}
+            </a>
+          ) : (
+            <a class="story__url" href={`/comment/${comment.parent}`}>
+              View parent comment
+            </a>
+          )}
+
+          <a
+            class="story__url shrink-0"
+            href={`https://news.ycombinator.com/item?id=${comment.id}`}
+          >
+            View on HN
           </a>
-        ) : (
-          <a class="story__url" href={`/comment/${comment.parent}`}>
-            View parent comment
-          </a>
-        )}
+        </div>
       </header>
 
       <ul class="story__comments">

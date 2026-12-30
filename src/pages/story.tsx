@@ -32,6 +32,13 @@ export const StoryPage: FC<StoryPageProps> = ({
             ) : null}
 
             <CopyLink path={`/story/${story.id}`} />
+
+            <a
+              class="story__url"
+              href={`https://news.ycombinator.com/item?id=${story.id}`}
+            >
+              View on HN
+            </a>
           </div>
         </header>
 

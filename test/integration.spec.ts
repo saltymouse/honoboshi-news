@@ -76,13 +76,16 @@ describe('pages', () => {
   it('shows a story with its comments, and keeps HN text escaped', async () => {
     const html = await (await get('/story/1')).text()
     expect(html).toContain('<meta property="og:title" content="Story 1"')
+    expect(html).toContain('href="https://news.ycombinator.com/item?id=1"')
     expect(html).toContain('First line')
     expect(html).toContain('&lt;script&gt;')
     expect(html).not.toContain('<script>alert(1)')
   })
 
   it('shows a comment permalink, but not for a story id', async () => {
-    expect((await get('/comment/900')).status).toBe(200)
+    const response = await get('/comment/900')
+    expect(response.status).toBe(200)
+    expect(await response.text()).toContain('href="https://news.ycombinator.com/item?id=900"')
     expect((await get('/comment/1')).status).toBe(404)
   })
 
