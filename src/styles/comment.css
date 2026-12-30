@@ -64,10 +64,10 @@
 
 .comment__text {
   /* The background hides the thread line, which should only show beside the replies */
-  @apply space-y-2.5 py-3 relative bg-stone-900;
+  @apply space-y-2.5 py-3 relative bg-stone-900 text-stone-300;
 
   a {
-    @apply underline hover:no-underline;
+    @apply text-white underline hover:no-underline;
   }
 
   code {
