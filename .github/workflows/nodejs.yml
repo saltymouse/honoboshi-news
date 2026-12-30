@@ -18,13 +18,14 @@ jobs:
       uses: actions/setup-node@v6
       with:
         node-version: ${{ matrix.node-version }}
-    - name: npm install, build
+    - uses: oven-sh/setup-bun@v2
+    - name: Install, build, lint
       run: |
-        npm install
-        npm run build --if-present
-        npm run lint
+        bun install --frozen-lockfile
+        bun run build
+        bun run lint
       env:
         CI: true
     - name: Run tests
       run: |
-        npm test
+        bun run test

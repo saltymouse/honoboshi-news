@@ -12,17 +12,17 @@ An unofficial Hacker News reader. A proof of concept for building a full website
 ## Develop
 
 ```sh
-npm install
-npm run dev      # http://localhost:8888
-npm run lint
-npm test
+bun install
+bun run dev      # http://localhost:8888
+bun run lint
+bun run test     # not `bun test`, which skips Vitest
 ```
 
 ## Deploy
 
 ```sh
-npx cf auth login
-npm run deploy
+bunx cf auth login
+bun run deploy
 ```
 
 Live at https://honoboshi-news.xibalba.workers.dev. Pushing to GitHub does not deploy.
@@ -30,7 +30,7 @@ Live at https://honoboshi-news.xibalba.workers.dev. Pushing to GitHub does not d
 The Worker is configured in `cloudflare.config.ts`. To check a deploy without publishing:
 
 ```sh
-npm run build && npx cf deploy --prebuilt --dry-run
+bun run build && bunx cf deploy --prebuilt --dry-run
 ```
 
 ## Routes
@@ -67,7 +67,7 @@ src/lib         helpers
   for the server.
 - Visited stories, collapsing comments and the grid pattern are CSS and HTML only. The reasons
   for the odd parts are in comments in `src/styles`.
-- `npm run build` runs `vite build` twice on purpose. The server bundle includes the client's
+- `bun run build` runs `vite build` twice on purpose. The server bundle includes the client's
   manifest, but is built first, so the second run picks up the real file names.
 - `robots.txt` blocks search engines but lets link preview bots in.
 - Link previews use `_public/og.png`. Its address is built from `SITE_URL` in `src/layouts/page.tsx`.

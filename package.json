@@ -13,8 +13,8 @@
     "test:open": "vitest --ui",
     "build": "mkdir -p public/client && echo '{}' > public/client/vite-manifest.json && vite build && cp .cloudflare/output/v1/workers/default/assets/vite-manifest.json public/client/ && vite build",
     "dev": "vite",
-    "deploy": "npm run build && cf deploy --prebuilt",
-    "prepublishOnly": "npm run build"
+    "deploy": "bun run build && cf deploy --prebuilt",
+    "prepublishOnly": "bun run build"
   },
   "dependencies": {
     "@minify-html/node": "^0.18.1",
